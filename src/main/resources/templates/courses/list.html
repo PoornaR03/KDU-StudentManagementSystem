@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Courses')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar('courses')}"></aside>
+    <main class="main-content">
+
+        <!-- Stat -->
+        <div class="stat-card" style="margin-bottom:20px;">
+            <div class="s-label">Total Courses</div>
+            <div class="s-value" th:text="${#lists.size(courses)}">0</div>
+        </div>
+
+        <!-- Alerts -->
+        <div th:if="${successMessage}" class="alert alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <div class="content-card">
+            <div class="card-top">
+                <h2>Course Management</h2>
+                <a href="/courses/add" class="btn-black">
+                    <i class="bi bi-plus-circle"></i> Add Course
+                </a>
+            </div>
+
+            <!-- Search -->
+            <form action="/courses" method="get">
+                <div class="search-wrap">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="search"
+                           placeholder="Search by code, name or faculty..."
+                           th:value="${search}"/>
+                </div>
+            </form>
+
+            <!-- Table -->
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Course Name</th>
+                        <th>Faculty</th>
+                        <th>Department</th>
+                        <th>Credits</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${courses}">
+                        <td><span class="badge badge-course" th:text="${c.courseCode}"></span></td>
+                        <td style="font-weight:600;" th:text="${c.courseName}"></td>
+                        <td th:text="${c.faculty ?: '—'}"></td>
+                        <td th:text="${c.department ?: '—'}"></td>
+                        <td th:text="${c.credits ?: '—'}"></td>
+                        <td th:text="${c.durationYears != null ? c.durationYears + ' yr' : '—'}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${c.status.name() == 'ACTIVE'} ? 'badge-active' : 'badge-inactive'"
+                                  th:text="${c.status}"></span>
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px;">
+                                <a th:href="@{/courses/{id}(id=${c.id})}" class="btn-outline">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                <a th:href="@{/courses/{id}/edit(id=${c.id})}" class="btn-outline">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                                <button class="btn-red"
+                                        th:attr="data-id=${c.id},data-name=${c.courseName}"
+                                        onclick="openDelete(this)">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(courses)}">
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-book"></i>
+                                <p>No courses found.
+                                    <a href="/courses/add" style="color:#4f46e5;">Add your first course!</a>
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-bg" id="delModal">
+    <div class="modal-box">
+        <h3>Delete Course</h3>
+        <p>Are you sure you want to delete <strong id="delName"></strong>? This cannot be undone.</p>
+        <div class="modal-actions">
+            <button class="btn-outline" onclick="closeDelete()">Cancel</button>
+            <form id="delForm" method="post" style="margin:0">
+                <button type="submit" class="btn-red"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script>
+function openDelete(btn) {
+    document.getElementById('delName').textContent = btn.getAttribute('data-name');
+    document.getElementById('delForm').action = '/courses/' + btn.getAttribute('data-id') + '/delete';
+    document.getElementById('delModal').classList.add('open');
+}
+function closeDelete() {
+    document.getElementById('delModal').classList.remove('open');
+}
+</script>
+</body>
+</html>

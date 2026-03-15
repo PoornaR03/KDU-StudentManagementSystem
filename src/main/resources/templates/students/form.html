@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${isEdit} ? 'Edit Student' : 'Add Student')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar('students')}"></aside>
+    <main class="main-content">
+
+        <!-- Back link -->
+        <a href="/students" style="display:inline-flex;align-items:center;gap:6px;color:#888;font-size:0.85rem;text-decoration:none;margin-bottom:18px;font-weight:500;">
+            <i class="bi bi-arrow-left"></i> Back to Students
+        </a>
+
+        <div class="content-card">
+            <div class="card-top" style="margin-bottom:8px;">
+                <h2 th:text="${isEdit} ? 'Edit Student' : 'Add New Student'">Add Student</h2>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <form th:action="${isEdit} ? @{/students/{id}/edit(id=${student.id})} : @{/students/add}"
+                  th:object="${student}" method="post">
+
+                <!-- Personal Info -->
+                <div class="section-label">Personal Information</div>
+
+                <div class="form-row c2">
+                    <div class="form-group">
+                        <label>First Name <span class="req">*</span></label>
+                        <input type="text" th:field="*{firstName}"
+                               th:class="${#fields.hasErrors('firstName')} ? 'is-invalid' : ''"
+                               placeholder="Enter first name"/>
+                        <div class="err" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name <span class="req">*</span></label>
+                        <input type="text" th:field="*{lastName}"
+                               th:class="${#fields.hasErrors('lastName')} ? 'is-invalid' : ''"
+                               placeholder="Enter last name"/>
+                        <div class="err" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></div>
+                    </div>
+                </div>
+
+                <div class="form-row c2">
+                    <div class="form-group">
+                        <label>Email <span class="req">*</span></label>
+                        <input type="email" th:field="*{email}"
+                               th:class="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                               placeholder="student@kdu.ac.lk"/>
+                        <div class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>NIC <span class="req">*</span></label>
+                        <input type="text" th:field="*{nic}"
+                               th:class="${#fields.hasErrors('nic')} ? 'is-invalid' : ''"
+                               placeholder="e.g. 200012345678"/>
+                        <div class="err" th:if="${#fields.hasErrors('nic')}" th:errors="*{nic}"></div>
+                    </div>
+                </div>
+
+                <div class="form-row c3">
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" th:field="*{phone}" placeholder="0771234567"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth</label>
+                        <input type="date" th:field="*{dateOfBirth}"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select th:field="*{gender}">
+                            <option value="">— Select —</option>
+                            <option th:each="g : ${genders}" th:value="${g}" th:text="${g}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row c1">
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea th:field="*{address}" rows="2" placeholder="Residential address"></textarea>
+                    </div>
+                </div>
+
+                <!-- Academic Info -->
+                <div class="section-label">Academic Information</div>
+
+                <div class="form-row c2">
+                    <div class="form-group">
+                        <label>Enrolled Course</label>
+                        <select name="courseId">
+                            <option value="">— No Course —</option>
+                            <option th:each="c : ${courses}"
+                                    th:value="${c.id}"
+                                    th:text="${c.courseCode} + ' — ' + ${c.courseName}"
+                                    th:selected="${student.currentCourse != null and student.currentCourse.id == c.id}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select th:field="*{status}">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div style="display:flex;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid #f0f0f0;">
+                    <button type="submit" class="btn-black">
+                        <i class="bi bi-save"></i>
+                        <span th:text="${isEdit} ? 'Update Student' : 'Add Student'">Save</span>
+                    </button>
+                    <a th:href="${isEdit} ? @{/students/{id}(id=${student.id})} : '/students'" class="btn-outline">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

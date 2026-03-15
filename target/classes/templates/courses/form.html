@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${isEdit} ? 'Edit Course' : 'Add Course')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar('courses')}"></aside>
+    <main class="main-content">
+
+        <a href="/courses" style="display:inline-flex;align-items:center;gap:6px;color:#888;font-size:0.85rem;text-decoration:none;margin-bottom:18px;font-weight:500;">
+            <i class="bi bi-arrow-left"></i> Back to Courses
+        </a>
+
+        <div class="content-card">
+            <div class="card-top" style="margin-bottom:8px;">
+                <h2 th:text="${isEdit} ? 'Edit Course' : 'Add New Course'">Add Course</h2>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <form th:action="${isEdit} ? @{/courses/{id}/edit(id=${course.id})} : @{/courses/add}"
+                  th:object="${course}" method="post">
+
+                <div class="section-label">Course Details</div>
+
+                <div class="form-row c2">
+                    <div class="form-group">
+                        <label>Course Code <span class="req">*</span></label>
+                        <input type="text" th:field="*{courseCode}"
+                               th:class="${#fields.hasErrors('courseCode')} ? 'is-invalid' : ''"
+                               placeholder="e.g. CS101"/>
+                        <div class="err" th:if="${#fields.hasErrors('courseCode')}" th:errors="*{courseCode}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select th:field="*{status}">
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row c1">
+                    <div class="form-group">
+                        <label>Course Name <span class="req">*</span></label>
+                        <input type="text" th:field="*{courseName}"
+                               th:class="${#fields.hasErrors('courseName')} ? 'is-invalid' : ''"
+                               placeholder="e.g. Bachelor of Science in Computer Science"/>
+                        <div class="err" th:if="${#fields.hasErrors('courseName')}" th:errors="*{courseName}"></div>
+                    </div>
+                </div>
+
+                <div class="form-row c2">
+                    <div class="form-group">
+                        <label>Faculty</label>
+                        <input type="text" th:field="*{faculty}" placeholder="e.g. Faculty of Technology"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" th:field="*{department}" placeholder="e.g. Department of Computing"/>
+                    </div>
+                </div>
+
+                <div class="form-row c2">
+                    <div class="form-group">
+                        <label>Credits</label>
+                        <input type="number" th:field="*{credits}"
+                               th:class="${#fields.hasErrors('credits')} ? 'is-invalid' : ''"
+                               min="1" placeholder="120"/>
+                        <div class="err" th:if="${#fields.hasErrors('credits')}" th:errors="*{credits}"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration (Years)</label>
+                        <input type="number" th:field="*{durationYears}"
+                               th:class="${#fields.hasErrors('durationYears')} ? 'is-invalid' : ''"
+                               min="1" placeholder="4"/>
+                        <div class="err" th:if="${#fields.hasErrors('durationYears')}" th:errors="*{durationYears}"></div>
+                    </div>
+                </div>
+
+                <div class="form-row c1">
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea th:field="*{description}" rows="3"
+                                  placeholder="Brief description of this course..."></textarea>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:10px;margin-top:24px;padding-top:20px;border-top:1px solid #f0f0f0;">
+                    <button type="submit" class="btn-black">
+                        <i class="bi bi-save"></i>
+                        <span th:text="${isEdit} ? 'Update Course' : 'Add Course'">Save</span>
+                    </button>
+                    <a th:href="${isEdit} ? @{/courses/{id}(id=${course.id})} : '/courses'" class="btn-outline">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

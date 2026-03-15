@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Student Details')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar('students')}"></aside>
+    <main class="main-content">
+
+        <a href="/students" style="display:inline-flex;align-items:center;gap:6px;color:#888;font-size:0.85rem;text-decoration:none;margin-bottom:18px;font-weight:500;">
+            <i class="bi bi-arrow-left"></i> Back to Students
+        </a>
+
+        <!-- Flash -->
+        <div th:if="${successMessage}" class="alert alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <!-- Header card -->
+        <div class="content-card" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+                        <div style="width:48px;height:48px;background:linear-gradient(135deg,#4f46e5,#6366f1);border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                            <i class="bi bi-person-fill" style="color:#fff;font-size:1.3rem;"></i>
+                        </div>
+                        <div>
+                            <h2 style="font-size:1.2rem;font-weight:700;color:#111;" th:text="${student.fullName}"></h2>
+                            <code style="font-size:0.85rem;color:#888;" th:text="${student.studentNumber}"></code>
+                        </div>
+                    </div>
+                    <span class="badge"
+                          th:classappend="${student.status.name() == 'ACTIVE'}     ? 'badge-active'    :
+                                          (${student.status.name() == 'GRADUATED'} ? 'badge-graduated' :
+                                          (${student.status.name() == 'SUSPENDED'} ? 'badge-suspended' :
+                                          (${student.status.name() == 'WITHDRAWN'} ? 'badge-withdrawn' : 'badge-inactive')))"
+                          th:text="${student.status}"></span>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <a th:href="@{/students/{id}/edit(id=${student.id})}" class="btn-black">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    <button class="btn-red"
+                            th:attr="data-id=${student.id},data-name=${student.fullName}"
+                            onclick="openDelete(this)">
+                        <i class="bi bi-trash"></i> Remove
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+
+            <!-- Personal -->
+            <div class="content-card">
+                <div style="font-size:0.75rem;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px;">
+                    Personal Information
+                </div>
+                <div class="detail-grid" style="gap:16px;">
+                    <div class="detail-item">
+                        <label>NIC</label>
+                        <span th:text="${student.nic}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Gender</label>
+                        <span th:text="${student.gender ?: '—'}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Date of Birth</label>
+                        <span th:text="${student.dateOfBirth ?: '—'}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Phone</label>
+                        <span th:text="${student.phone ?: '—'}"></span>
+                    </div>
+                    <div class="detail-item" style="grid-column:span 2;">
+                        <label>Email</label>
+                        <span th:text="${student.email}"></span>
+                    </div>
+                    <div class="detail-item" style="grid-column:span 2;">
+                        <label>Address</label>
+                        <span th:text="${student.address ?: '—'}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic -->
+            <div class="content-card">
+                <div style="font-size:0.75rem;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px;">
+                    Academic Information
+                </div>
+                <div class="detail-grid" style="gap:16px;">
+                    <div class="detail-item" style="grid-column:span 2;">
+                        <label>Current Course</label>
+                        <span th:if="${student.currentCourse != null}">
+                            <strong th:text="${student.currentCourse.courseCode}"></strong>
+                            — <span th:text="${student.currentCourse.courseName}"></span>
+                        </span>
+                        <span th:if="${student.currentCourse == null}">Not enrolled</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Faculty</label>
+                        <span th:text="${student.currentCourse != null ? student.currentCourse.faculty : '—'}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Enrolled Date</label>
+                        <span th:text="${student.enrolledDate}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Record Created</label>
+                        <span th:text="${#temporals.format(student.createdAt, 'dd MMM yyyy')}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Last Updated</label>
+                        <span th:text="${student.updatedAt != null ? #temporals.format(student.updatedAt, 'dd MMM yyyy') : '—'}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course History -->
+        <div class="content-card">
+            <div style="font-size:0.75rem;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px;">
+                Course History
+            </div>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Status</th>
+                        <th>Enrolled</th>
+                        <th>Remarks</th>
+                        <th>Recorded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="h : ${courseHistory}">
+                        <td><span class="badge badge-course" th:text="${h.course.courseCode}"></span></td>
+                        <td th:text="${h.course.courseName}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${h.status.name() == 'ENROLLED'}   ? 'badge-active'    :
+                                                  (${h.status.name() == 'COMPLETED'} ? 'badge-graduated' : 'badge-inactive')"
+                                  th:text="${h.status}"></span>
+                        </td>
+                        <td th:text="${h.enrolledDate ?: '—'}"></td>
+                        <td th:text="${h.remarks ?: '—'}"></td>
+                        <td th:text="${#temporals.format(h.recordedAt, 'dd MMM yyyy')}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(courseHistory)}">
+                        <td colspan="6" style="text-align:center;padding:30px;color:#bbb;font-size:.875rem;">
+                            No course history available
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-bg" id="delModal">
+    <div class="modal-box">
+        <h3>Remove Student</h3>
+        <p>Are you sure you want to remove <strong id="delName"></strong>? This cannot be undone.</p>
+        <div class="modal-actions">
+            <button class="btn-outline" onclick="closeDelete()">Cancel</button>
+            <form id="delForm" method="post" style="margin:0">
+                <button type="submit" class="btn-red"><i class="bi bi-trash"></i> Remove</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script>
+function openDelete(btn) {
+    document.getElementById('delName').textContent = btn.getAttribute('data-name');
+    document.getElementById('delForm').action = '/students/' + btn.getAttribute('data-id') + '/delete';
+    document.getElementById('delModal').classList.add('open');
+}
+function closeDelete() {
+    document.getElementById('delModal').classList.remove('open');
+}
+</script>
+</body>
+</html>

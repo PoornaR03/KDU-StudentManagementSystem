@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Audit Log')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar('audit')}"></aside>
+    <main class="main-content">
+
+        <!-- Stat -->
+        <div class="stat-card" style="margin-bottom:20px;">
+            <div class="s-label">Total Log Entries</div>
+            <div class="s-value" th:text="${#lists.size(logs)}">0</div>
+        </div>
+
+        <div class="content-card">
+            <div class="card-top">
+                <h2>Audit Log</h2>
+                <span style="font-size:0.82rem;color:#888;">All system activity is recorded here</span>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Time</th>
+                        <th>Entity</th>
+                        <th>ID</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="log, stat : ${logs}">
+                        <td style="color:#bbb;font-size:0.8rem;" th:text="${stat.count}"></td>
+                        <td style="font-size:0.8rem;color:#888;white-space:nowrap;"
+                            th:text="${#temporals.format(log.performedAt, 'dd MMM yyyy HH:mm')}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${log.entityType == 'STUDENT'} ? 'badge-graduated' : 'badge-course'"
+                                  th:text="${log.entityType}"></span>
+                        </td>
+                        <td style="color:#888;font-size:0.85rem;" th:text="${log.entityId}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${log.action == 'CREATE'} ? 'badge-active' :
+                                                  (${log.action == 'DELETE'} ? 'badge-inactive' : 'badge-suspended')"
+                                  th:text="${log.action}"></span>
+                        </td>
+                        <td style="font-size:0.85rem;" th:text="${log.description}"></td>
+                        <td style="font-size:0.82rem;color:#999;" th:text="${log.performedBy}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(logs)}">
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="bi bi-journal-text"></i>
+                                <p>No audit logs yet. Actions will appear here as you use the system.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Course Details')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="layout">
+    <aside th:replace="~{fragments :: sidebar('courses')}"></aside>
+    <main class="main-content">
+
+        <a href="/courses" style="display:inline-flex;align-items:center;gap:6px;color:#888;font-size:0.85rem;text-decoration:none;margin-bottom:18px;font-weight:500;">
+            <i class="bi bi-arrow-left"></i> Back to Courses
+        </a>
+
+        <div th:if="${successMessage}" class="alert alert-success">
+            <i class="bi bi-check-circle-fill"></i>
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <!-- Header -->
+        <div class="content-card" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div style="display:flex;align-items:center;gap:14px;">
+                    <div style="width:48px;height:48px;background:#111;border-radius:12px;display:flex;align-items:center;justify-content:center;">
+                        <i class="bi bi-book-fill" style="color:#fff;font-size:1.2rem;"></i>
+                    </div>
+                    <div>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+                            <span class="badge badge-course" style="font-size:0.85rem;padding:4px 12px;" th:text="${course.courseCode}"></span>
+                            <span class="badge"
+                                  th:classappend="${course.status.name() == 'ACTIVE'} ? 'badge-active' : 'badge-inactive'"
+                                  th:text="${course.status}"></span>
+                        </div>
+                        <h2 style="font-size:1.15rem;font-weight:700;color:#111;" th:text="${course.courseName}"></h2>
+                        <p style="font-size:0.85rem;color:#888;margin-top:2px;" th:text="${course.faculty ?: ''}"></p>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <a th:href="@{/courses/{id}/edit(id=${course.id})}" class="btn-black">
+                        <i class="bi bi-pencil"></i> Edit
+                    </a>
+                    <button class="btn-red"
+                            th:attr="data-id=${course.id},data-name=${course.courseName}"
+                            onclick="openDelete(this)">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+            <!-- Course Info -->
+            <div class="content-card">
+                <div style="font-size:0.75rem;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px;">Course Information</div>
+                <div class="detail-grid" style="gap:16px;">
+                    <div class="detail-item">
+                        <label>Course Code</label>
+                        <span th:text="${course.courseCode}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Credits</label>
+                        <span th:text="${course.credits ?: '—'}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Duration</label>
+                        <span th:text="${course.durationYears != null ? course.durationYears + ' year(s)' : '—'}"></span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Department</label>
+                        <span th:text="${course.department ?: '—'}"></span>
+                    </div>
+                    <div class="detail-item" style="grid-column:span 2;">
+                        <label>Description</label>
+                        <span th:text="${course.description ?: '—'}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enrolled Students -->
+            <div class="content-card">
+                <div style="font-size:0.75rem;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px;">
+                    Enrolled Students
+                    <span style="background:#f0f0f0;color:#555;border-radius:20px;padding:2px 8px;margin-left:6px;font-size:0.72rem;"
+                          th:text="${course.enrolledStudents.size()}">0</span>
+                </div>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${course.enrolledStudents}">
+                            <td><code th:text="${s.studentNumber}"></code></td>
+                            <td>
+                                <a th:href="@{/students/{id}(id=${s.id})}" th:text="${s.fullName}"
+                                   style="color:#4f46e5;text-decoration:none;font-weight:500;"></a>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${s.status.name() == 'ACTIVE'} ? 'badge-active' : 'badge-inactive'"
+                                      th:text="${s.status}"></span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(course.enrolledStudents)}">
+                            <td colspan="3" style="text-align:center;padding:24px;color:#bbb;font-size:.85rem;">
+                                No students enrolled
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-bg" id="delModal">
+    <div class="modal-box">
+        <h3>Delete Course</h3>
+        <p>Are you sure you want to delete <strong id="delName"></strong>? This cannot be undone.</p>
+        <div class="modal-actions">
+            <button class="btn-outline" onclick="closeDelete()">Cancel</button>
+            <form id="delForm" method="post" style="margin:0">
+                <button type="submit" class="btn-red"><i class="bi bi-trash"></i> Delete</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script>
+function openDelete(btn) {
+    document.getElementById('delName').textContent = btn.getAttribute('data-name');
+    document.getElementById('delForm').action = '/courses/' + btn.getAttribute('data-id') + '/delete';
+    document.getElementById('delModal').classList.add('open');
+}
+function closeDelete() {
+    document.getElementById('delModal').classList.remove('open');
+}
+</script>
+</body>
+</html>
